@@ -3,11 +3,11 @@
 #
 # Usage: ./build.sh
 # Output: ./TrueHD.xcframework with the slices
-#   macos-arm64_x86_64        aarch64-apple-darwin + x86_64-apple-darwin (lipo)   macOS 15.0+
-#   ios-arm64                 aarch64-apple-ios                                   iOS 18.0+
-#   ios-arm64_x86_64-simulator aarch64-apple-ios-sim + x86_64-apple-ios (lipo)     iOS 18.0+
-#   tvos-arm64                aarch64-apple-tvos                                  tvOS 18.0+
-#   tvos-arm64-simulator      aarch64-apple-tvos-sim                              tvOS 18.0+
+#   macos-arm64_x86_64        aarch64-apple-darwin + x86_64-apple-darwin (lipo)   macOS 14.4+
+#   ios-arm64                 aarch64-apple-ios                                   iOS 17.4+
+#   ios-arm64_x86_64-simulator aarch64-apple-ios-sim + x86_64-apple-ios (lipo)     iOS 17.4+
+#   tvos-arm64                aarch64-apple-tvos                                  tvOS 17.4+
+#   tvos-arm64-simulator      aarch64-apple-tvos-sim                              tvOS 17.4+
 #   xros-arm64                aarch64-apple-visionos                              visionOS 2.0+
 #   xros-arm64-simulator      aarch64-apple-visionos-sim                          visionOS 2.0+
 #
@@ -40,9 +40,9 @@ command -v python3 >/dev/null || { echo "ERROR: python3 not found" >&2; exit 1; 
 
 # Minimum OS versions of the consumer (AetherEngine). rustc reads these for Apple targets and
 # records them in every object's LC_BUILD_VERSION.
-export MACOSX_DEPLOYMENT_TARGET=15.0
-export IPHONEOS_DEPLOYMENT_TARGET=18.0
-export TVOS_DEPLOYMENT_TARGET=18.0
+export MACOSX_DEPLOYMENT_TARGET=14.4
+export IPHONEOS_DEPLOYMENT_TARGET=17.4
+export TVOS_DEPLOYMENT_TARGET=17.4
 export XROS_DEPLOYMENT_TARGET=1.0
 
 # Keep the builder's file system out of the shipped binaries: panic locations embed source paths

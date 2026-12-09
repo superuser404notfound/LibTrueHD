@@ -82,7 +82,7 @@ Requires Xcode and rustup. The toolchain and targets are pinned in `rust-toolcha
 Rust; every Apple target used here ships a prebuilt std). The script builds each slice with fat
 LTO, prelinks it so only the `truehd_atmos_*` functions and a weak `rust_eh_personality` are global (so it links next to other
 Rust static libraries such as LibDovi, and shares their personality routine: compact unwind encodes at most three per image), and assembles the xcframework. Source paths are remapped
-so the binaries carry no build-machine paths. Minimum OS: iOS 18, tvOS 18, macOS 15, visionOS 1.
+so the binaries carry no build-machine paths. Minimum OS: iOS 17.4, tvOS 17.4, macOS 14.4, visionOS 1.
 
 ## Verify
 

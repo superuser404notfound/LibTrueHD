@@ -95,7 +95,7 @@ done
 
 # ---- harness against the macOS slice ------------------------------------------------------
 MAC="$XCFW/macos-arm64_x86_64"
-clang -std=c11 -O2 -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=15.0 \
+clang -std=c11 -O2 -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=14.4 \
     -I"$MAC/Headers/TrueHD" $(pkg-config --cflags libavformat) \
     -o "$OUT/harness" "$HERE/harness.c" "$MAC/libtruehd_atmos.a" \
     $(pkg-config --libs libavformat libavcodec libavutil)
@@ -157,14 +157,14 @@ int main(void) {
     return truehd_atmos_selftest() == 0 && st == TRUEHD_ATMOS_NEED_MORE_DATA ? 0 : 1;
 }
 EOF
-for spec in "ios-arm64 arm64-apple-ios18.0 iphoneos" \
-    "ios-arm64_x86_64-simulator arm64-apple-ios18.0-simulator iphonesimulator" \
-    "ios-arm64_x86_64-simulator x86_64-apple-ios18.0-simulator iphonesimulator" \
-    "tvos-arm64 arm64-apple-tvos18.0 appletvos" \
-    "tvos-arm64-simulator arm64-apple-tvos18.0-simulator appletvsimulator" \
+for spec in "ios-arm64 arm64-apple-ios17.4 iphoneos" \
+    "ios-arm64_x86_64-simulator arm64-apple-ios17.4-simulator iphonesimulator" \
+    "ios-arm64_x86_64-simulator x86_64-apple-ios17.4-simulator iphonesimulator" \
+    "tvos-arm64 arm64-apple-tvos17.4 appletvos" \
+    "tvos-arm64-simulator arm64-apple-tvos17.4-simulator appletvsimulator" \
     "xros-arm64 arm64-apple-xros2.0 xros" \
     "xros-arm64-simulator arm64-apple-xros2.0-simulator xrsimulator" \
-    "macos-arm64_x86_64 x86_64-apple-macos15.0 macosx"; do
+    "macos-arm64_x86_64 x86_64-apple-macos14.4 macosx"; do
     read -r slice triple sdk <<<"$spec"
     if xcrun --sdk "$sdk" clang -target "$triple" -I"$XCFW/$slice/Headers/TrueHD" "$OUT/link.c" \
         "$XCFW/$slice/libtruehd_atmos.a" -o "$OUT/link-$slice" 2>"$OUT/link-$slice.log"; then
@@ -212,13 +212,13 @@ extern "C" int host_cxx_catches(void) {
 EOF
 if (cd "$CRATE" && rustc --edition 2024 -O --crate-type staticlib --target aarch64-apple-darwin \
         "$OUT/other_rust.rs" -o "$OUT/libother_rust.a") 2>"$OUT/coexist.log" &&
-    xcrun clang -c -mmacosx-version-min=15.0 -fobjc-exceptions -I"$MAC/Headers/TrueHD" \
+    xcrun clang -c -mmacosx-version-min=14.4 -fobjc-exceptions -I"$MAC/Headers/TrueHD" \
         "$OUT/host_objc.m" -o "$OUT/host_objc.o" 2>>"$OUT/coexist.log" &&
-    xcrun clang++ -c -mmacosx-version-min=15.0 "$OUT/host_cxx.cpp" -o "$OUT/host_cxx.o" 2>>"$OUT/coexist.log"; then
+    xcrun clang++ -c -mmacosx-version-min=14.4 "$OUT/host_cxx.cpp" -o "$OUT/host_cxx.o" 2>>"$OUT/coexist.log"; then
     for order in other-first truehd-first; do
         if [ "$order" = other-first ]; then libs=("$OUT/libother_rust.a" "$MAC/libtruehd_atmos.a")
         else libs=("$MAC/libtruehd_atmos.a" "$OUT/libother_rust.a"); fi
-        if xcrun clang++ -mmacosx-version-min=15.0 "$OUT/host_objc.o" "$OUT/host_cxx.o" "${libs[@]}" \
+        if xcrun clang++ -mmacosx-version-min=14.4 "$OUT/host_objc.o" "$OUT/host_cxx.o" "${libs[@]}" \
                 -framework Foundation -o "$OUT/coexist-$order" 2>>"$OUT/coexist.log" &&
             "$OUT/coexist-$order" 2>/dev/null; then
             echo "  $order: links with one Rust personality, all four catch"
@@ -271,9 +271,9 @@ fi
 if [ "${VERIFY_TVOS_SIM:-0}" = 1 ]; then
     echo
     echo "======== tvOS simulator (tvos-arm64-simulator slice) vs macOS slice"
-    xcrun clang -O2 -mmacosx-version-min=15.0 -I"$MAC/Headers/TrueHD" "$HERE/checksum.c" \
+    xcrun clang -O2 -mmacosx-version-min=14.4 -I"$MAC/Headers/TrueHD" "$HERE/checksum.c" \
         "$MAC/libtruehd_atmos.a" -o "$OUT/checksum-macos"
-    xcrun --sdk appletvsimulator clang -O2 -target arm64-apple-tvos18.0-simulator \
+    xcrun --sdk appletvsimulator clang -O2 -target arm64-apple-tvos17.4-simulator \
         -I"$XCFW/tvos-arm64-simulator/Headers/TrueHD" "$HERE/checksum.c" \
         "$XCFW/tvos-arm64-simulator/libtruehd_atmos.a" -o "$OUT/checksum-tvos-sim"
     runtime="$(xcrun simctl list runtimes | awk '/^tvOS/ {id=$NF} END {print id}')"
