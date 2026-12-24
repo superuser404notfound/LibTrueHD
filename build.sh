@@ -6,6 +6,7 @@
 #   macos-arm64_x86_64        aarch64-apple-darwin + x86_64-apple-darwin (lipo)   macOS 14.4+
 #   ios-arm64                 aarch64-apple-ios                                   iOS 17.4+
 #   ios-arm64_x86_64-simulator aarch64-apple-ios-sim + x86_64-apple-ios (lipo)     iOS 17.4+
+#   ios-arm64_x86_64-maccatalyst aarch64-apple-ios-macabi + x86_64-apple-ios-macabi (lipo)  Mac Catalyst 17.4+
 #   tvos-arm64                aarch64-apple-tvos                                  tvOS 17.4+
 #   tvos-arm64-simulator      aarch64-apple-tvos-sim                              tvOS 17.4+
 #   xros-arm64                aarch64-apple-visionos                              visionOS 2.0+
@@ -58,6 +59,7 @@ echo "==> $(cargo --version), $(rustc --version)"
 TARGETS=(
     aarch64-apple-darwin x86_64-apple-darwin
     aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+    aarch64-apple-ios-macabi x86_64-apple-ios-macabi
     aarch64-apple-tvos aarch64-apple-tvos-sim
     aarch64-apple-visionos aarch64-apple-visionos-sim
 )
@@ -164,6 +166,9 @@ stage_slice ios "$(prelink aarch64-apple-ios arm64 ios "$IPHONEOS_DEPLOYMENT_TAR
 stage_slice ios-sim \
     "$(prelink aarch64-apple-ios-sim arm64 ios-simulator "$IPHONEOS_DEPLOYMENT_TARGET" iphonesimulator)" \
     "$(prelink x86_64-apple-ios x86_64 ios-simulator "$IPHONEOS_DEPLOYMENT_TARGET" iphonesimulator)"
+stage_slice catalyst \
+    "$(prelink aarch64-apple-ios-macabi arm64 mac-catalyst "$IPHONEOS_DEPLOYMENT_TARGET" macosx)" \
+    "$(prelink x86_64-apple-ios-macabi x86_64 mac-catalyst "$IPHONEOS_DEPLOYMENT_TARGET" macosx)"
 stage_slice tvos "$(prelink aarch64-apple-tvos arm64 tvos "$TVOS_DEPLOYMENT_TARGET" appletvos)"
 stage_slice tvos-sim \
     "$(prelink aarch64-apple-tvos-sim arm64 tvos-simulator "$TVOS_DEPLOYMENT_TARGET" appletvsimulator)"
@@ -174,7 +179,7 @@ stage_slice xros-sim \
 rm -rf "$XCFW_OUT"
 echo "==> Assembling TrueHD.xcframework"
 args=()
-for slice in macos ios ios-sim tvos tvos-sim xros xros-sim; do
+for slice in macos ios ios-sim catalyst tvos tvos-sim xros xros-sim; do
     args+=(-library "$STAGE_DIR/$slice/$LIB" -headers "$STAGE_DIR/headers")
 done
 xcodebuild -create-xcframework "${args[@]}" -output "$XCFW_OUT" >/dev/null
