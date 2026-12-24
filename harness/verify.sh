@@ -160,6 +160,8 @@ EOF
 for spec in "ios-arm64 arm64-apple-ios17.4 iphoneos" \
     "ios-arm64_x86_64-simulator arm64-apple-ios17.4-simulator iphonesimulator" \
     "ios-arm64_x86_64-simulator x86_64-apple-ios17.4-simulator iphonesimulator" \
+    "ios-arm64_x86_64-maccatalyst arm64-apple-ios17.4-macabi macosx" \
+    "ios-arm64_x86_64-maccatalyst x86_64-apple-ios17.4-macabi macosx" \
     "tvos-arm64 arm64-apple-tvos17.4 appletvos" \
     "tvos-arm64-simulator arm64-apple-tvos17.4-simulator appletvsimulator" \
     "xros-arm64 arm64-apple-xros2.0 xros" \
